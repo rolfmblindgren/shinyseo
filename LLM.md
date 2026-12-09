@@ -71,7 +71,7 @@ Fields updated by each argument:
 ### `write_manifest(meta, path, display, start_url, background_color)`
 
 Call this in **`global.R`** before the app starts.  Writes `manifest.json`
-to the `www/` directory so Shiny can serve it at `/manifest.json`.
+to the `www/` directory so Shiny can serve it from the app directory.
 
 ```r
 # global.R
@@ -83,7 +83,7 @@ Then reference the manifest from the UI:
 ```r
 shinyseo::social_meta(list(
   ...,
-  manifest = "/manifest.json"
+  manifest = "manifest.json"
 ))
 ```
 
@@ -91,12 +91,12 @@ Parameters:
 - `meta` — same YAML path or list as `social_meta()`
 - `path` — output directory, default `"www"`
 - `display` — PWA display mode: `"standalone"` (default), `"fullscreen"`, `"minimal-ui"`, `"browser"`
-- `start_url` — default `"/"`
+- `start_url` — defaults to `"."`, the directory containing the manifest
 - `background_color` — splash screen colour; defaults to `theme_color` if set, else `"#ffffff"`
 
 ---
 
-### `generate_assets(meta, generator, path, assets)`
+### `generate_assets(meta, generator, path, assets, url_prefix, overwrite)`
 
 Fills in a missing `favicon`, `apple_touch_icon`, or `image` by calling a
 `generator` function — either the built-in `openai_image_generator()`, or
@@ -106,9 +106,7 @@ that lives behind the `generator` you choose to pass in.  Use this once at
 setup time (e.g. from the console or a setup script), not from `ui`/`server`.
 
 ```r
-meta <- shinyseo::read_meta("meta.yaml")  # or build the list directly
-
-meta <- shinyseo::generate_assets(meta,
+meta <- shinyseo::generate_assets("meta.yaml",
   generator = shinyseo::openai_image_generator()
 )
 
@@ -135,15 +133,17 @@ Parameters:
 - `path` — directory to write generated files into, default `"www"`
 - `assets` — which fields to fill in if missing; defaults to all three:
   `c("favicon", "apple_touch_icon", "image")`
+- `url_prefix` — public asset URL prefix, defaults to `"/"`. Use an absolute
+  base URL such as `"https://example.org/myapp/"` for share images.
+- `overwrite` — allow replacing existing files, defaults to `FALSE`.
 
 Behaviour:
 - Only fields that are *missing* from `meta` are generated — existing values
   are left untouched and the generator is not called for them.
 - Generated files are written as `favicon.<ext>`, `apple-touch-icon.<ext>`,
-  or `share-image.<ext>` under `path`, and `meta` is updated with `"/"`-
-  prefixed paths to them (e.g. `"/favicon.png"`).
-- If the generator returns a raw vector, the file is written as `.png`. If
-  it returns a file path, the original extension is kept.
+  or `share-image.<ext>` under `path`. Returned URLs use `url_prefix`.
+- Raw bytes are checked for PNG, JPEG, GIF, or WebP signatures and otherwise
+  use `.png`. For a file path, the original extension is kept when present.
 - The function does not persist `meta` — write it back yourself (e.g. with
   `yaml::write_yaml()`) if you want the generated paths to stick.
 
@@ -258,7 +258,7 @@ shape — rather than growing a long tail of half-working vendor wrappers.
 | `favicon_png`      | **PNG fallback** `<link rel="icon" type="image/png" sizes="...">`; set this when `favicon` is an SVG — Chromium browsers don't render SVG favicons in the address bar and show a generic globe icon without a PNG fallback; also included in manifest icons |
 | `favicon_png_sizes`| overrides the `sizes` attribute on `favicon_png` (defaults to `"32x32"`) |
 | `apple_touch_icon` | `<link rel="apple-touch-icon">`; also included in manifest icons |
-| `manifest`         | `<link rel="manifest">`; typically `"/manifest.json"` |
+| `manifest`         | `<link rel="manifest">`; typically `"manifest.json"` |
 | `theme_color`      | `<meta name="theme-color">`; also used in manifest |
 | `short_name`       | manifest `short_name`; defaults to `title` |
 
@@ -354,7 +354,7 @@ theme_color: "#1a73e8"
 favicon: /favicon.svg
 favicon_png: /favicon-32.png
 apple_touch_icon: /apple-touch-icon.png
-manifest: /manifest.json
+manifest: manifest.json
 ```
 
 ```r
@@ -404,7 +404,7 @@ server <- function(input, output, session) {
   JavaScript handler will not exist and the call silently does nothing.
 - Do not call `write_manifest()` inside `server` or `ui` — it writes a file
   and belongs in `global.R` or a startup script.
-- Do not pass `manifest = "/manifest.json"` without calling `write_manifest()`
+- Do not pass `manifest = "manifest.json"` without calling `write_manifest()`
   first — the browser will get a 404 for the manifest.
 - Do not use `social_meta()` more than once in the same UI — duplicate meta
   tags will confuse crawlers.

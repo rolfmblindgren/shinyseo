@@ -6,7 +6,7 @@
 [![Static Badge](https://img.shields.io/badge/donations-stripe-cyan)](https://buy.stripe.com/7sY28s9CQ7HBgGabY5aEE01)
 
 
-![shinyseo 1.2.0 has passed 2,000 downloads](<man/figures/ShinySEO banner with 2,000+ downloads.png>)
+![shinyseo 1.2.0 has passed 2,000 downloads](man/figures/shinyseo-2000-downloads.png)
 
 `shinyseo` is a small helper package for Shiny apps that need social, search, and PWA metadata.
 
@@ -88,9 +88,10 @@ When you call `social_meta()`, the package:
 
 - generates `www/manifest.json` for PWA support
 - call once in `global.R` before the app starts
-- reference the result with `manifest = "/manifest.json"` in `social_meta()`
+- reference the result with `manifest = "manifest.json"` in `social_meta()`
+- defaults to `start_url = "."`, which opens the directory containing the manifest
 
-`generate_assets(meta, generator, path, assets)`:
+`generate_assets(meta, generator, path, assets, url_prefix, overwrite)`:
 
 - fills in a missing `favicon`, `apple_touch_icon`, or `image` by calling
   a `generator` function — either one you write yourself, or a built-in
@@ -99,6 +100,8 @@ When you call `social_meta()`, the package:
   API it's written against, and returns either raw image bytes or a path
   to a file on disk
 - only missing fields are generated; existing values are left untouched
+- existing files are protected unless you set `overwrite = TRUE`
+- set `url_prefix = "https://example.org/myapp/"` for absolute asset URLs under an app path
 - run it once at setup time (e.g. from the console), then persist the
   updated `meta` with `yaml::write_yaml()`
 

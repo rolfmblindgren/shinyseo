@@ -54,18 +54,19 @@ social_meta <- function(meta) {
   }
 
   schema <- build_schema_meta(meta)
+  favicon <- meta[["favicon"]]
 
   shiny::tags$head(
     shiny::tags$link(rel="canonical", href=meta$url),
 
-    if (!is.null(meta$favicon))
-      shiny::tags$link(rel="icon", type=favicon_mime(meta$favicon, meta$favicon_type),
-                       href=meta$favicon),
+    if (!is.null(favicon))
+      shiny::tags$link(rel="icon", type=favicon_mime(favicon, meta[["favicon_type"]]),
+                       href=favicon),
 
-    if (!is.null(meta$favicon_png))
+    if (!is.null(meta[["favicon_png"]]))
       shiny::tags$link(rel="icon", type="image/png",
-                       sizes=meta$favicon_png_sizes %||% "32x32",
-                       href=meta$favicon_png),
+                       sizes=meta[["favicon_png_sizes"]] %||% "32x32",
+                       href=meta[["favicon_png"]]),
 
     if (!is.null(meta$apple_touch_icon))
       shiny::tags$link(rel="apple-touch-icon", href=meta$apple_touch_icon),
@@ -202,7 +203,7 @@ social_meta <- function(meta) {
 }
 
 build_schema_meta <- function(meta) {
-  if (isFALSE(meta$schema)) {
+  if (isFALSE(meta[["schema"]])) {
     return(NULL)
   }
 

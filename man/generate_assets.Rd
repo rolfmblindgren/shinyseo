@@ -8,7 +8,9 @@ generate_assets(
   meta,
   generator,
   path = "www",
-  assets = c("favicon", "apple_touch_icon", "image")
+  assets = c("favicon", "apple_touch_icon", "image"),
+  url_prefix = "/",
+  overwrite = FALSE
 )
 }
 \arguments{
@@ -26,6 +28,13 @@ style depending on what is being made.}
 
 \item{assets}{Character vector naming which fields to fill in if missing.
 Defaults to all three: \code{c("favicon", "apple_touch_icon", "image")}.}
+
+\item{url_prefix}{Public URL prefix for generated files. Defaults to
+\code{"/"}. Use an app path such as \code{"/myapp/"} or an absolute
+base URL such as \code{"https://example.org/myapp/"}.}
+
+\item{overwrite}{Allow an existing destination file to be replaced.
+Defaults to \code{FALSE}.}
 }
 \value{
 The updated \code{meta} list, with newly generated fields set to

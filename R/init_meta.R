@@ -37,11 +37,11 @@ init_meta <- function(path = "meta.yml") {
   meta$site_name <- ask_field("Site name (optional, shown in social previews)", default = existing$site_name)
   meta$locale    <- ask_field("Locale (optional)", default = existing$locale %||% "en_US")
 
-  meta$favicon          <- ask_field("Favicon path (optional, e.g. /favicon.svg or /favicon.png)", default = existing$favicon)
-  if (!is.null(meta$favicon) && grepl("\\.svg$", meta$favicon, ignore.case = TRUE)) {
+  meta$favicon          <- ask_field("Favicon path (optional, e.g. /favicon.svg or /favicon.png)", default = existing[["favicon"]])
+  if (!is.null(meta[["favicon"]]) && grepl("\\.svg$", meta[["favicon"]], ignore.case = TRUE)) {
     meta$favicon_png <- ask_field(
       "PNG favicon fallback (recommended for SVG favicons -- Chromium address bars don't render SVG icons, e.g. /favicon-32.png)",
-      default = existing$favicon_png
+      default = existing[["favicon_png"]]
     )
   }
   meta$apple_touch_icon <- ask_field("Apple touch icon path (optional, e.g. /apple-touch-icon.png)", default = existing$apple_touch_icon)
@@ -49,7 +49,7 @@ init_meta <- function(path = "meta.yml") {
 
   pwa_default <- isTRUE(existing$apple_mobile_web_app_capable) || !is.null(existing$manifest)
   if (ask_yes_no("Should the app be installable as a home screen shortcut (PWA)?", default = pwa_default)) {
-    meta$manifest <- existing$manifest %||% "/manifest.json"
+    meta$manifest <- existing$manifest %||% "manifest.json"
     meta$short_name <- ask_field("Short name shown under the home screen icon (optional)", default = existing$short_name)
     meta$apple_mobile_web_app_capable <- TRUE
     meta$apple_mobile_web_app_title <- ask_field("Home screen title (optional, defaults to the short name or title)", default = existing$apple_mobile_web_app_title)

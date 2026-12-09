@@ -21,24 +21,38 @@
 #'   \code{"www"}, matching \code{write_manifest()}.
 #' @param assets Character vector naming which fields to fill in if missing.
 #'   Defaults to all three: \code{c("favicon", "apple_touch_icon", "image")}.
+#' @param url_prefix Public URL prefix for generated files. Defaults to
+#'   \code{"/"}. Use an app path such as \code{"/myapp/"} or an absolute
+#'   base URL such as \code{"https://example.org/myapp/"}.
+#' @param overwrite Allow an existing destination file to be replaced.
+#'   Defaults to \code{FALSE}.
 #' @return The updated \code{meta} list, with newly generated fields set to
 #'   paths under \code{path} (e.g. \code{"/favicon.png"}). Fields already
 #'   present in \code{meta} are left untouched. Write the result back with
 #'   \code{yaml::write_yaml()} to persist it.
 #' @export
 generate_assets <- function(meta, generator, path = "www",
-                            assets = c("favicon", "apple_touch_icon", "image")) {
+                            assets = c("favicon", "apple_touch_icon", "image"),
+                            url_prefix = "/", overwrite = FALSE) {
   if (is.character(meta)) {
     meta <- read_meta(meta)
   }
   stopifnot(is.list(meta), is.function(generator))
+  if (!is.character(url_prefix) || length(url_prefix) != 1L ||
+      is.na(url_prefix) || !nzchar(trimws(url_prefix))) {
+    stop("`url_prefix` must be a non-blank string.")
+  }
+  if (!identical(overwrite, TRUE) && !identical(overwrite, FALSE)) {
+    stop("`overwrite` must be TRUE or FALSE.")
+  }
+  url_prefix <- paste0(sub("/+$", "", url_prefix), "/")
 
   valid <- c("favicon", "apple_touch_icon", "image")
   if (!all(assets %in% valid)) {
     stop("`assets` must be one or more of: ", paste(valid, collapse = ", "))
   }
 
-  missing <- Filter(function(kind) is.null(meta[[kind]]), assets)
+  missing <- Filter(function(kind) is.null(meta[[kind]]), unique(assets))
   if (length(missing) == 0L) {
     return(meta)
   }
@@ -49,7 +63,8 @@ generate_assets <- function(meta, generator, path = "www",
 
   for (kind in missing) {
     result <- generator(asset_prompt(kind, meta), kind)
-    meta[[kind]] <- write_generated_asset(result, kind, path)
+    filename <- write_generated_asset(result, kind, path, overwrite)
+    meta[[kind]] <- paste0(url_prefix, filename)
   }
 
   meta
@@ -97,7 +112,7 @@ raw_image_ext <- function(bytes) {
   "png"
 }
 
-write_generated_asset <- function(result, kind, path) {
+write_generated_asset <- function(result, kind, path, overwrite) {
   if (is.raw(result)) {
     bytes <- result
     ext   <- raw_image_ext(bytes)
@@ -114,9 +129,13 @@ write_generated_asset <- function(result, kind, path) {
   }
 
   filename <- paste0(asset_filename(kind), ".", ext)
-  writeBin(bytes, file.path(path, filename))
+  dest <- file.path(path, filename)
+  if (!overwrite && file.exists(dest)) {
+    stop("Asset already exists: ", dest, ". Set overwrite = TRUE to replace it.")
+  }
+  writeBin(bytes, dest)
 
-  paste0("/", filename)
+  filename
 }
 
 # Local Variables:

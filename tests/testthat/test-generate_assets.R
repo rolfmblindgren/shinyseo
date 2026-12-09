@@ -5,6 +5,26 @@ base_meta <- list(
   image       = "https://example.no/share.png"
 )
 
+test_that("generated files are protected and public URLs can use an app prefix", {
+  path <- tempfile()
+  dir.create(path)
+  on.exit(unlink(path, recursive = TRUE))
+  dest <- file.path(path, "share-image.png")
+  original <- charToRaw("existing image")
+  writeBin(original, dest)
+  bytes <- as.raw(c(0x89, 0x50, 0x4e, 0x47))
+  generator <- function(prompt, kind) bytes
+  meta <- base_meta
+  meta$image <- NULL
+
+  expect_error(generate_assets(meta, generator, path, "image"), "Asset already exists")
+  expect_identical(readBin(dest, "raw", n = length(original)), original)
+  result <- generate_assets(meta, generator, path, "image",
+                            url_prefix = "https://example.no/myapp", overwrite = TRUE)
+  expect_equal(result$image, "https://example.no/myapp/share-image.png")
+  expect_identical(readBin(dest, "raw", n = length(original)), bytes)
+})
+
 test_that("generate_assets fills in missing fields and writes files", {
   tmp <- tempfile()
   dir.create(tmp)

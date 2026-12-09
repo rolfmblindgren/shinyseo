@@ -8,7 +8,7 @@ write_manifest(
   meta,
   path = "www",
   display = "standalone",
-  start_url = "/",
+  start_url = ".",
   background_color = NULL
 )
 }
@@ -23,7 +23,8 @@ you pass to \code{social_meta()} works here.}
 \code{"fullscreen"}, \code{"minimal-ui"}, or \code{"browser"}.  Defaults
 to \code{"standalone"}.}
 
-\item{start_url}{Start URL passed to the manifest.  Defaults to \code{"/"}.}
+\item{start_url}{Start URL passed to the manifest. Defaults to \code{"."},
+the directory containing the manifest.}
 
 \item{background_color}{Background colour shown on the splash screen while
 the app loads.  Defaults to \code{theme_color} when set, otherwise
@@ -35,10 +36,10 @@ The path to the written file, invisibly.
 \description{
 Generates a \href{https://developer.mozilla.org/en-US/docs/Web/Manifest}{Web
 App Manifest} (\code{manifest.json}) and writes it to \code{www/} so Shiny
-can serve it at \code{/manifest.json}.  Call this once in \code{global.R}
+can serve it from the app directory. Call this once in \code{global.R}
 before the app starts.
 }
 \details{
 Reference \code{manifest.json} from the UI by passing
-\code{manifest = "/manifest.json"} to \code{social_meta()}.
+\code{manifest = "manifest.json"} to \code{social_meta()}.
 }
