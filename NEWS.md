@@ -1,5 +1,16 @@
 # shinyseo development version
 
+- `generate_assets()` protects existing files unless `overwrite = TRUE`.
+  Use `url_prefix` to set public asset URLs for apps hosted under a subpath.
+- `write_manifest()` defaults to `start_url = "."` so installed apps open
+  from the directory containing the manifest. Pass `start_url = "/"` to
+  open the site root explicitly. New configurations from `init_meta()` use
+  a relative manifest link.
+- Favicon settings use exact field names, so setting only `favicon_png`
+  produces a single icon and `favicon_type` alone does not produce one.
+- Fixed the YAML example for `generate_assets()` and renamed the README
+  banner to use a portable filename.
+
 - `social_meta()` rejects blank, NA, or non-string values for its
   four required fields.
 - Clarified that `update_meta()` changes the live browser document and that

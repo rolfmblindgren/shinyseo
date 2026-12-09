@@ -208,7 +208,7 @@ Then reference the manifest from the UI:
 ```r
 shinyseo::social_meta(list(
   ...,
-  manifest = "/manifest.json"
+  manifest = "manifest.json"
 ))
 ```
 
@@ -217,7 +217,7 @@ Parameters:
 - `meta` — same YAML path or list as `social_meta()`.
 - `path` — directory to write into.  Defaults to `"www"`.
 - `display` — PWA display mode: `"standalone"` (default), `"fullscreen"`, `"minimal-ui"`, or `"browser"`.
-- `start_url` — start URL in the manifest.  Defaults to `"/"`.
+- `start_url` — start URL in the manifest. Defaults to `"."`, relative to the manifest.
 - `background_color` — splash screen background.  Defaults to `theme_color` when set, otherwise `"#ffffff"`.
 
 ## `update_meta()` — reactive metadata updates

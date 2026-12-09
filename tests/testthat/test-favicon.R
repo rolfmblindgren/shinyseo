@@ -97,8 +97,28 @@ test_that("write_manifest creates a valid manifest.json", {
   expect_equal(parsed$theme_color,      "#1a73e8")
   expect_equal(parsed$background_color, "#1a73e8")
   expect_equal(parsed$display,          "standalone")
-  expect_equal(parsed$start_url,        "/")
+  expect_equal(parsed$start_url,        ".")
   expect_true(nrow(parsed$icons) > 0)
+})
+
+test_that("favicon options do not substitute for a primary favicon", {
+  meta <- list(title = "App", description = "Test", url = "https://example.no/app/",
+               image = "https://example.no/app/share.png")
+  meta$favicon_type <- "image/png"
+  render_head <- function(meta) {
+    htmltools::renderTags(shiny::fluidPage(social_meta(meta)))$head
+  }
+  expect_false(grepl('rel="icon"', render_head(meta), fixed = TRUE))
+
+  meta$favicon_png <- "/app/icon.png"
+  icons <- gregexpr('rel="icon"', render_head(meta), fixed = TRUE)[[1]]
+  expect_length(icons, 1L)
+  expect_gt(icons[1], 0L)
+  path <- tempfile()
+  on.exit(unlink(path, recursive = TRUE))
+  manifest <- jsonlite::fromJSON(write_manifest(meta, path = path))
+  expect_equal(manifest$icons$src, "/app/icon.png")
+  expect_equal(manifest$icons$sizes, "32x32")
 })
 
 test_that("write_manifest falls back to white background when no theme_color", {

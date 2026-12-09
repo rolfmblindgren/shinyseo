@@ -39,7 +39,7 @@ test_that("init_meta writes answers to a YAML file", {
   expect_equal(meta$favicon, "/favicon.png")
   expect_null(meta$apple_touch_icon)
   expect_equal(meta$theme_color, "#1a73e8")
-  expect_equal(meta$manifest, "/manifest.json")
+  expect_equal(meta$manifest, "manifest.json")
   expect_equal(meta$short_name, "Example")
   expect_true(meta$apple_mobile_web_app_capable)
   expect_null(meta$apple_mobile_web_app_title)
