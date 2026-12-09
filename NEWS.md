@@ -1,5 +1,8 @@
 # shinyseo development version
 
+- Added a guide to search and AI visibility for Shiny apps, including
+  crawlable HTML, public URLs, and a deployment checklist.
+
 - `generate_assets()` protects existing files unless `overwrite = TRUE`.
   Use `url_prefix` to set public asset URLs for apps hosted under a subpath.
 - `write_manifest()` defaults to `start_url = "."` so installed apps open

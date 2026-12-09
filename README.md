@@ -244,6 +244,12 @@ ui <- fluidPage(
   )),
   h1(app_title),
   p(description),
+  h2("What the data shows"),
+  p("In this sample, the Toyota Corolla gets 33.9 mpg and weighs 1,835 lb.",
+    "The Lincoln Continental gets 10.4 mpg and weighs 5,424 lb."),
+  p("Source: the 1974 Motor Trend US magazine, as documented in R's",
+    tags$a(href = "https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/mtcars.html",
+           "mtcars dataset"), "."),
   tabsetPanel(
     id = "view",
     tabPanel("Chart", plotOutput("fuel_economy")),
@@ -267,8 +273,8 @@ shinyApp(ui, server)
 ```
 
 `fluidPage(title = app_title)` sets the HTML `<title>`, and `h1(app_title)`
-provides the visible heading. The title, heading, description, and canonical
-link are all present in the initial HTML. Switching tabs updates the browser
+provides the visible heading. The summary, comparison, and source link are
+present in the initial HTML alongside the metadata. Switching tabs updates the browser
 title while keeping the same canonical URL. If a view needs its own search
 result, give it a directly accessible URL and serve its own title, content,
 and canonical link in the initial response.
@@ -292,6 +298,7 @@ The long-form package docs live in vignettes:
 
 - [API contract](vignettes/API.Rmd)
 - [Reference guide](vignettes/REFERENCE.Rmd)
+- [Search and AI visibility](vignettes/SEARCH.Rmd)
 
 If the package is installed, you can also open them with `browseVignettes("shinyseo")`.
 

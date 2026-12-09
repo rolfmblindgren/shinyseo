@@ -1,0 +1,52 @@
+---
+title: "Search and AI Visibility for Shiny Apps"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Search and AI Visibility for Shiny Apps}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+## Put the useful part in the first response
+
+The [complete car-data app in the README](https://github.com/rolfmblindgren/shinyseo#quick-use)
+shows an initial page with a heading, an explanation, a concrete comparison,
+and a source link. The interactive chart and table build on that material.
+In your own app, use ordinary UI tags for the content people should be able
+to read before a Shiny session starts. Set the document title with
+`fluidPage(title = ...)` and use `social_meta()` for the canonical URL and
+other metadata.
+
+When a report or tool deserves its own search result, give it a stable public
+URL and link to it with an ordinary `<a href="...">` link. Serve its content,
+title, and canonical link on a direct request for that URL. A Shiny tab can
+update the browser title with `update_meta()` while keeping the page's
+canonical URL. [Google's JavaScript SEO guide](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics)
+explains how crawlers discover links and render pages.
+
+## Check the deployed app
+
+1. Open the public URL without signing in. Inspect the page source for the
+   heading, useful text, and metadata. Check that the canonical URL points
+   to the intended public page, including any app subpath.
+2. Use [URL Inspection in Google Search Console](https://support.google.com/webmasters/answer/9012289)
+   to test the live URL and inspect the rendered page. Once indexed, compare
+   Google's selected canonical with the one you declared.
+3. For a site with several public pages, consider submitting a
+   [sitemap](https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview)
+   listing their absolute canonical URLs. Keep session-specific URLs out.
+
+## Google AI and ChatGPT Search
+
+Google's AI Overviews and AI Mode build on regular Search. Start with
+public, indexable pages with original, useful content. Google Search
+does not use `llms.txt`, and no special schema is required for its AI
+features. Structured data should describe what visitors can see on the
+page. [Google's guide to generative AI in Search](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)
+covers these practices.
+
+For ChatGPT Search, check the `robots.txt` served at the public host's root
+and any firewall rules. OpenAI documents separate controls for
+`OAI-SearchBot` (search) and `GPTBot` (training). A host can allow
+`OAI-SearchBot` while disallowing `GPTBot`. Those rules belong to the
+host's deployment configuration. See [OpenAI's crawler documentation](https://developers.openai.com/api/docs/bots).
